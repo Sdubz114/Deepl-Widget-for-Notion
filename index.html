@@ -1,28 +1,118 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<title>DeepL Translator Widget</title>
 <style>
 body {
   margin: 0;
   padding: 0;
-  font-family: Arial, sans-serif;
+  font-family: "Segoe UI", sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
   height: 100vh;
+  background: #f6f7f9;
 }
+
+#translator {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  width: 350px;
+}
+
+textarea {
+  width: 100%;
+  height: 100px;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  resize: none;
+  margin-bottom: 10px;
+}
+
+select, button {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
 button {
-  font-size: 18px;
-  padding: 15px;
+  background: #0f2b46;
+  color: white;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: #1a3d63;
+}
+
+#output {
+  background: #f0f0f0;
+  padding: 10px;
+  min-height: 60px;
+  border-radius: 8px;
+  font-size: 16px;
 }
 </style>
 </head>
 <body>
 
-<button onclick="window.open('https://www.deepl.com/translator','_blank')">
-  Open DeepL Translator
-</button>
+<div id="translator">
+  <textarea id="inputText" placeholder="Type text here..."></textarea>
+  <select id="targetLang">
+    <option value="EN">English</option>
+    <option value="DE">German</option>
+    <option value="FR">French</option>
+    <option value="ES">Spanish</option>
+    <option value="AR">Arabic</option>
+  </select>
+  <button onclick="translateText()">Translate</button>
+  <div id="output">Translation appears here...</div>
+</div>
+
+<script>
+async function translateText() {
+  const text = document.getElementById("inputText").value;
+  const targetLang = document.getElementById("targetLang").value;
+  const output = document.getElementById("output");
+
+  if(!text) {
+    output.textContent = "Please type something to translate!";
+    return;
+  }
+
+  output.textContent = "Translating...";
+
+  try {
+    const response = await fetch("https://api-free.deepl.com/v2/translate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Authorization": "DeepL-Auth-Key YOUR_DEEPL_API_KEY_HERE"
+      },
+      body: `text=${encodeURIComponent(text)}&target_lang=${targetLang}`
+    });
+
+    const data = await response.json();
+    if(data.translations && data.translations.length > 0) {
+      output.textContent = data.translations[0].text;
+    } else {
+      output.textContent = "Error: could not get translation.";
+    }
+  } catch(err) {
+    output.textContent = "Error connecting to DeepL API.";
+    console.error(err);
+  }
+}
+</script>
 
 </body>
 </html>
